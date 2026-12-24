@@ -1,7 +1,9 @@
-const https = require("https");
-const { URL } = require("url");
-
 const BASE_URL = "https://registry.pckgs.io";
+
+const API_TIMEOUT_MS = 60 * 1000;
+const UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
+const RETRY_DELAYS_MS = [500, 1500];
+const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 async function sendHttpRequest({
   url,
@@ -9,40 +11,49 @@ async function sendHttpRequest({
   body,
   headers = {},
   accessToken,
+  timeout = API_TIMEOUT_MS,
 }) {
-  const parsedUrl = new URL(url);
+  const { origin, pathname } = new URL(url);
+  // Without the query string: a storage URL carries its signature there.
+  const target = `${method} ${origin}${pathname}`;
 
-  return new Promise((resolve, reject) => {
-    const req = https.request(
-      {
+  for (let attempt = 0; ; attempt++) {
+    let error;
+    let retry = true;
+
+    try {
+      const response = await fetch(url, {
         method,
-        hostname: parsedUrl.hostname,
-        path: parsedUrl.pathname + parsedUrl.search,
+        body,
         headers: {
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
           ...headers,
         },
-      },
-      (res) => {
-        let data = "";
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => {
-          if (res.statusCode >= 200 && res.statusCode < 300) {
-            try {
-              resolve(JSON.parse(data));
-            } catch {
-              resolve(data);
-            }
-          } else {
-            reject(new Error(`Request failed: ${res.statusCode} ${data}`));
-          }
-        });
-      },
-    );
-    req.on("error", reject);
-    if (body) req.write(body);
-    req.end();
-  });
+        redirect: "manual",
+        signal: AbortSignal.timeout(timeout),
+      });
+      // Rejects when the connection drops in the middle of the response.
+      const data = await response.text();
+
+      if (response.ok) {
+        try {
+          return JSON.parse(data);
+        } catch {
+          return data;
+        }
+      }
+
+      const detail = accessToken ? data.replaceAll(accessToken, "***") : data;
+      error = new Error(`Request failed: ${response.status} ${detail.slice(0, 1000)}`);
+      retry = RETRY_STATUSES.has(response.status);
+    } catch (cause) {
+      const reason = cause.cause?.message || cause.cause?.code || cause.message;
+      error = new Error(`Request failed: ${target}: ${reason}`);
+    }
+
+    if (!retry || attempt >= RETRY_DELAYS_MS.length) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+  }
 }
 
 async function startPublish(organizationSlug, { isPublic }, accessToken) {
@@ -64,18 +75,19 @@ async function uploadToStorage(url, fileBuffer) {
     url,
     method: "PUT",
     body: fileBuffer,
-    headers: {
-      "Content-Type": "application/gzip",
-      "Content-Length": fileBuffer.length,
-    },
+    headers: { "Content-Type": "application/gzip" },
+    timeout: UPLOAD_TIMEOUT_MS,
   });
 }
 
+// Retried like the other requests, so the server has to treat a repeated finalize
+// of the same session as the same publish.
 async function completePublish({ sessionId }, accessToken) {
   return sendHttpRequest({
     url: `${BASE_URL}/uploads/${sessionId}/finalize`,
     method: "GET",
     accessToken,
+    timeout: UPLOAD_TIMEOUT_MS,
   });
 }
 

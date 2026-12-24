@@ -50,13 +50,16 @@ describe("uploadArchive", () => {
     jest.clearAllMocks();
   });
 
-  it("writes updated package.json to folder when isMetadataUpdated is true", async () => {
+  it("packs the updated metadata without writing it to disk", async () => {
     const updated = { ...metadata, version: "2.0.0" };
     await uploadArchive(tmpDir, accessToken, false, updated, true);
-    const written = JSON.parse(
+    expect(packFolder).toHaveBeenCalledWith(tmpDir, {
+      packageJson: JSON.stringify(updated, null, 2),
+    });
+    const onDisk = JSON.parse(
       fs.readFileSync(path.join(tmpDir, "package.json"), "utf-8"),
     );
-    expect(written.version).toBe("2.0.0");
+    expect(onDisk.version).toBe("1.0.0");
   });
 
   it("does not write package.json when isMetadataUpdated is false", async () => {
