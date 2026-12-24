@@ -35,7 +35,8 @@ describe("uploadToStorage", () => {
 
   it("throws on non-2xx response", async () => {
     const storageUrl = "https://storage.example.com";
-    nock(storageUrl).put("/upload").reply(500, "Internal Server Error");
+    // every attempt gets the same answer
+    nock(storageUrl).put("/upload").times(3).reply(500, "Internal Server Error");
 
     await expect(uploadToStorage(`${storageUrl}/upload`, Buffer.from("x"))).rejects.toThrow("500");
   });

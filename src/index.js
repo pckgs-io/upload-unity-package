@@ -17,18 +17,12 @@ async function uploadArchive(
   metadata,
   isMetadataUpdated,
 ) {
-  if (isMetadataUpdated) {
-    fs.writeFileSync(
-      path.join(folder, "package.json"),
-      JSON.stringify(metadata, null, 2),
-      "utf-8",
-    );
-  }
-
   const organizationSlug = resolveOrganization(core.getInput("organization"), metadata.name);
   core.info(`Organization: ${organizationSlug}`);
 
-  const file = await packFolder(folder);
+  const file = await packFolder(folder, {
+    packageJson: isMetadataUpdated ? JSON.stringify(metadata, null, 2) : undefined,
+  });
 
   if (file.length > MAX_PACKAGE_SIZE)
     throw new Error(
@@ -40,6 +34,9 @@ async function uploadArchive(
     { isPublic },
     accessToken,
   );
+  if (!uploadSession?.id || !uploadSession?.url) {
+    throw new Error("Unexpected response from pckgs.io: no upload session was returned.");
+  }
   core.info(`Upload session: ${uploadSession.id}`);
 
   await uploadToStorage(uploadSession.url, file);
@@ -88,13 +85,20 @@ async function run() {
       isUpdated,
     );
     core.info(`Upload successful! isPublic: ${isPublic}`);
+    return true;
   } catch (error) {
     core.setFailed(error.message);
+    return false;
   }
 }
 
 module.exports = { run, uploadArchive, resolveFolder, resolveOrganization };
 
 if (require.main === module) {
-  run();
+  // Fail unless the upload is known to have succeeded. Without this, a promise
+  // that never settles lets Node exit with 0.
+  process.exitCode = 1;
+  run().then((succeeded) => {
+    if (succeeded) process.exitCode = 0;
+  });
 }
