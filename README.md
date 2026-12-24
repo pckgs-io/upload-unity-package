@@ -1,6 +1,6 @@
 # pckgs.io Upload Package Action
 
-📦 A GitHub Action for uploading Unity packages to [pckgs.io](https://pckgs.io), a registry for private and public Unity packages.  
+📦 A GitHub Action for uploading Unity packages to [pckgs.io](https://pckgs.io?utm_source=github&utm_medium=readme&utm_campaign=upload-unity-action), a registry for private and public Unity packages.  
 Use this action in your workflows to publish Unity packages directly from your repository to [pckgs.io](https://pckgs.io) automatically.
 
 ---
@@ -15,7 +15,7 @@ Use this action in your workflows to publish Unity packages directly from your r
 
 Make sure your repository has a secret named **PCKGS_ACCESS_TOKEN** that contains your [pckgs.io](https://pckgs.io) access token for authentication.
 
-Check the [detailed guide](https://pckgs.io/docs/upload-a-package-with-github-actions) for full instructions on using this action to upload packages to your [pckgs.io](https://pckgs.io) organization.
+Check the [detailed guide](https://pckgs.io/docs/unity-publish?utm_source=github&utm_medium=readme&utm_campaign=upload-unity-action) for full instructions on using this action to upload packages to your [pckgs.io](https://pckgs.io) organization.
 
 ### Example Workflow
 

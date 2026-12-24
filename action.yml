@@ -1,4 +1,4 @@
-name: Upload Package
+name: Upload Unity Package to pckgs.io
 description: Uploads a Unity package to pckgs.io
 
 inputs:
