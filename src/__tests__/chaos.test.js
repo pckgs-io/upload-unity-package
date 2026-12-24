@@ -142,14 +142,14 @@ describe("chaos: network", () => {
   });
 
   it.each([
-    ["creating the session", "/uploads", 3],
-    ["uploading", "/upload", 3],
-    ["finalizing", "/finalize", 1],
-  ])("fails when the connection drops while %s", async (_, route, attempts) => {
+    ["creating the session", "/uploads"],
+    ["uploading", "/upload"],
+    ["finalizing", "/finalize"],
+  ])("fails when the connection drops while %s", async (_, route) => {
     const result = await runAction({ handler: on(route, dropMidResponse) });
 
     expectFailure(result, /::error::Request failed/);
-    expect(result.calls(route)).toHaveLength(attempts);
+    expect(result.calls(route)).toHaveLength(3);
   });
 
   it("gives up on a server that never answers", async () => {
@@ -171,16 +171,8 @@ describe("chaos: network", () => {
     expect(result.calls("/upload")).toHaveLength(2);
   });
 
-  // The first request may have published the package already.
-  it.each([500, 502, 503, 504])("does not send finalize again after a %i", async (code) => {
+  it.each([429, 500, 502, 503, 504])("recovers from a single %i on finalize", async (code) => {
     const result = await runAction({ handler: on("/finalize", status(code, "busy"), 1) });
-
-    expectFailure(result, new RegExp(`${code} busy`));
-    expect(result.calls("/finalize")).toHaveLength(1);
-  });
-
-  it("retries a rate limited finalize", async () => {
-    const result = await runAction({ handler: on("/finalize", status(429, "slow down"), 1) });
 
     expectSuccess(result);
     expect(result.calls("/finalize")).toHaveLength(2);

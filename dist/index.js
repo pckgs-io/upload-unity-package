@@ -36603,8 +36603,6 @@ async function sendHttpRequest({
   headers = {},
   accessToken,
   timeout = API_TIMEOUT_MS,
-  retryStatuses = RETRY_STATUSES,
-  retryNetworkErrors = true,
 }) {
   const { origin, pathname } = new URL(url);
   // Without the query string: a storage URL carries its signature there.
@@ -36612,7 +36610,7 @@ async function sendHttpRequest({
 
   for (let attempt = 0; ; attempt++) {
     let error;
-    let retry = retryNetworkErrors;
+    let retry = true;
 
     try {
       const response = await fetch(url, {
@@ -36638,7 +36636,7 @@ async function sendHttpRequest({
 
       const detail = accessToken ? data.replaceAll(accessToken, "***") : data;
       error = new Error(`Request failed: ${response.status} ${detail.slice(0, 1000)}`);
-      retry = retryStatuses.has(response.status);
+      retry = RETRY_STATUSES.has(response.status);
     } catch (cause) {
       const reason = cause.cause?.message || cause.cause?.code || cause.message;
       error = new Error(`Request failed: ${target}: ${reason}`);
@@ -36673,17 +36671,14 @@ async function uploadToStorage(url, fileBuffer) {
   });
 }
 
-// Finalize publishes the package and then deletes the session, so it must not be
-// sent again while the first request may still be running or has succeeded. Only
-// 429 is retried: the server rejects that before doing anything.
+// Retried like the other requests, so the server has to treat a repeated finalize
+// of the same session as the same publish.
 async function completePublish({ sessionId }, accessToken) {
   return sendHttpRequest({
     url: `${BASE_URL}/uploads/${sessionId}/finalize`,
     method: "GET",
     accessToken,
     timeout: UPLOAD_TIMEOUT_MS,
-    retryStatuses: new Set([429]),
-    retryNetworkErrors: false,
   });
 }
 
