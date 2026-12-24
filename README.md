@@ -1,13 +1,13 @@
-# <img src="https://pckgs.io/icon-dark.png" width="32" alt="" /> pckgs.io Upload Package Action
+# <img align="top" width="40" height="50" src="https://pckgs.io/icon-dark.svg" alt="pckgs.io" />pckgs.io Upload Package Action
 
-<img align="top" width="25" height="25" src="https://pckgs.io/icon-dark.svg" alt="pckgs.io" /> A GitHub Action for uploading Unity packages to [pckgs.io](https://pckgs.io?utm_source=github&utm_medium=readme&utm_campaign=upload-unity-action), a registry for private and public Unity packages.  
+ A GitHub Action for uploading Unity packages to [pckgs.io](https://pckgs.io?utm_source=github&utm_medium=readme&utm_campaign=upload-unity-action), a registry for private and public Unity packages.  
 Use this action in your workflows to publish Unity packages directly from your repository to [pckgs.io](https://pckgs.io) automatically.
 
 ---
 
-# What is pckgs.io?
+# What is <img align="top" width="40" height="50" src="https://pckgs.io/icon-dark.svg" alt="pckgs.io" />pckgs.io?
 
-<img align="top" width="25" height="29" src="https://pckgs.io/icon-dark.svg" alt="pckgs.io"  /> [pckgs.io](https://pckgs.io) is a Unity package registry service that makes it easy to host, share, and consume Unity packages — both publicly and privately — providing a simple and streamlined experience for individuals and teams.
+[pckgs.io](https://pckgs.io) is a Unity package registry service that makes it easy to host, share, and consume Unity packages — both publicly and privately — providing a simple and streamlined experience for individuals and teams.
 
 ---
 
