@@ -1,4 +1,4 @@
-# pckgs.io Upload Package Action
+# <img src="https://pckgs.io/icon-dark.png" width="32" alt="" /> pckgs.io Upload Package Action
 
 📦 A GitHub Action for uploading Unity packages to [pckgs.io](https://pckgs.io?utm_source=github&utm_medium=readme&utm_campaign=upload-unity-action), a registry for private and public Unity packages.  
 Use this action in your workflows to publish Unity packages directly from your repository to [pckgs.io](https://pckgs.io) automatically.
